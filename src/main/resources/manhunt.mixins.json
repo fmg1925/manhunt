@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.fmg1925.manhunt.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"HunterCompassMixin",
+		"DropAllMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

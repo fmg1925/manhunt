@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "manhunt",
+	"version": "${version}",
+	"name": "Manhunt",
+	"description": "Minecraft manhunt (compass locator) mod, adds new command /manhunt, op permission is required to set the runner, hunters get the compass again after dying",
+	"authors": [
+		"fmg1925"
+	],
+	"contact": {
+		"homepage": "https://porneliushubert.fun",
+		"sources": "https://github.com/fmg1925"
+	},
+	"license": "GPLv3",
+	"icon": "assets/manhunt/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.fmg1925.manhunt.Manhunt"
+		]
+	},
+	"mixins": [
+		"manhunt.mixins.json"
+	],
+	"depends": {
+		"fabricloader": "*",
+		"minecraft": ">=1.21.5 <=1.21.10",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
