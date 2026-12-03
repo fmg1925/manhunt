@@ -1,17 +1,18 @@
 package com.fmg1925.manhunt;
 
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
+
 import java.util.UUID;
 
 public class Runner {
     public static UUID runnerUUID = null;
     public static String runnerName = null;
-    public static PlayerEntity runnerEntity = null;
+    public static Player runnerEntity = null;
 
-    public static void setRunner(UUID playerUUID, String name, PlayerEntity playerEntity) {
+    public static void setRunner(UUID playerUUID, String name, Player player) {
         runnerUUID = playerUUID;
         runnerName = name;
-        runnerEntity = playerEntity;
+        runnerEntity = player;
         Hunters.removeHunter(playerUUID);
     }
 

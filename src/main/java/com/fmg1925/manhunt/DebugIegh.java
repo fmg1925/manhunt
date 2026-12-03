@@ -1,56 +1,60 @@
 package com.fmg1925.manhunt;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LodestoneTrackerComponent;
-import net.minecraft.component.type.NbtComponent;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.GlobalPos;
-import net.minecraft.world.World;
-import org.spongepowered.asm.mixin.Unique;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
 public class DebugIegh {
-    @Unique
-    public static PlayerEntity getRunnerDistance(ServerPlayerEntity user) {
-        if (user.getEntityWorld() != Runner.runnerEntity.getEntityWorld()) {
+    public static Player getRunnerDistance(ServerPlayer user) {
+        if (user.level() != Runner.runnerEntity.level()) {
             return null;
         }
-        user.squaredDistanceTo(Runner.runnerEntity);
         return Runner.runnerEntity;
     }
 
-    public static void updateCompassTarget(World world, PlayerEntity user, ItemStack stack) {
-        if (Runner.runnerEntity == null) { stack.set(DataComponentTypes.CUSTOM_NAME, Text.of("There is no runner to track")); return; }
-        if (!(user instanceof ServerPlayerEntity compassUser) || (!(world instanceof ServerWorld serverWorld))) return;
+    public static void updateCompassTarget(Level level, Player user, ItemStack stack) {
+        if (Runner.runnerEntity == null) {
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal("There is no runner to track"));
+            return;
+        }
+        if (!(user instanceof ServerPlayer compassUser) || !(level instanceof ServerLevel serverLevel)) return;
 
         try {
-            NbtComponent nbtComponent = stack.get(DataComponentTypes.CUSTOM_DATA);
-            PlayerEntity runner = getRunnerDistance(compassUser);
+            CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+            Player runner = getRunnerDistance(compassUser);
             if (runner != null) {
-                if (nbtComponent != null && nbtComponent.copyNbt().contains("brujuladelmanjar")) {
-                    GlobalPos targetPos = GlobalPos.create(
-                            serverWorld.getRegistryKey(),
-                            runner.getBlockPos()
+                if (customData != null && customData.copyTag().contains("brujuladelmanjar")) {
+                    GlobalPos targetPos = GlobalPos.of(
+                            serverLevel.dimension(),
+                            runner.blockPosition()
                     );
 
-                    LodestoneTrackerComponent tracker = new LodestoneTrackerComponent(
+                    LodestoneTracker tracker = new LodestoneTracker(
                             Optional.of(targetPos),
                             true
                     );
 
-                    stack.set(DataComponentTypes.LODESTONE_TRACKER, tracker);
-                    stack.set(DataComponentTypes.CUSTOM_NAME, Text.of("Tracking " + Runner.runnerName));
+                    stack.set(DataComponents.LODESTONE_TRACKER, tracker);
+                    stack.set(DataComponents.CUSTOM_NAME, Component.literal("Tracking " + Runner.runnerName));
                 }
             } else {
-                stack.set(DataComponentTypes.CUSTOM_NAME, Text.of("Player is untrackeable or in another dimension"));
+                stack.set(DataComponents.CUSTOM_NAME, Component.literal("Player is untrackeable or in another dimension"));
             }
         } catch (Exception e) {
-            user.sendMessage(Text.of("§cCompass error: " + e.getMessage()), true);
+            compassUser.sendSystemMessage(
+                    Component.literal("Compass error: " + e.getMessage()).withStyle(ChatFormatting.RED),
+                    true
+            );
         }
     }
 }
